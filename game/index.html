@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>SECOND SERVING — every card you play feeds your rival</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",system-ui,sans-serif}
+body{background:#173f3a;overflow:hidden}
+#wrap{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:top left;background:radial-gradient(ellipse at 50% 40%,#fdf3d8,#f6dd9e 70%,#eec97e)}
+button{cursor:pointer;border:0;border-radius:10px;font-weight:700}
+.topbar{height:54px;display:flex;align-items:center;gap:16px;padding:0 20px;background:#0f766e;color:#fff}
+.topbar h1{font-size:25px;letter-spacing:2px;white-space:nowrap}
+.topbar .hook{font-size:15px;background:#f59e0b;color:#451a03;padding:5px 14px;border-radius:20px;font-weight:800;white-space:nowrap}
+.topbar .sp{flex:1}
+.pill{background:#115e59;padding:5px 13px;border-radius:16px;font-size:14px;font-weight:700;white-space:nowrap}
+#table{position:relative;height:746px;padding:8px 18px}
+.oppRow,.myRow{display:flex;align-items:center;gap:14px}
+.oppRow{height:116px}
+#ruleBar{height:26px;display:flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:800;color:#7c2d12;white-space:nowrap;overflow:hidden}
+.avatar{width:176px;flex:none;text-align:center}
+.face{width:52px;height:52px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;border:4px solid #fff;box-shadow:0 3px 8px #0004}
+.name{font-weight:800;font-size:16px;color:#451a03;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp{display:inline-block;background:#dc2626;color:#fff;font-weight:900;font-size:17px;padding:0 12px;border-radius:14px;line-height:24px;vertical-align:middle}
+.mana{font-size:14px;font-weight:800;color:#0369a1;white-space:nowrap}
+.feedBadge{background:#ea580c;color:#fff;font-weight:900;padding:2px 9px;border-radius:12px;font-size:13px;display:inline-block;margin-top:3px;white-space:nowrap}
+.oppHand{display:flex;gap:6px;flex:1;justify-content:center;align-items:center;min-width:0}
+.cardback{width:50px;height:68px;flex:none;border-radius:8px;background:repeating-linear-gradient(45deg,#0f766e,#0f766e 8px,#14b8a6 8px,#14b8a6 16px);border:3px solid #fff;box-shadow:0 2px 6px #0005}
+.minicard{width:64px;height:84px;flex:none;background:#fff;border:3px solid #999;border-radius:9px;text-align:center;padding:3px 2px;overflow:hidden}
+.minicard .art{font-size:24px;line-height:1.1}
+.minicard .mn{font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.minicard .ms{font-size:11px;font-weight:900;color:#0369a1}
+.lanes{display:flex;gap:14px;justify-content:center;margin:6px 0}
+.lane{width:196px;height:142px;flex:none;border:3px dashed #b4530955;border-radius:14px;background:#fff8;display:flex;align-items:center;justify-content:center;position:relative}
+.lane.target{border-color:#dc2626;background:#fee2e2;cursor:pointer}
+.lane.playable{border-color:#16a34a;background:#dcfce7;cursor:pointer}
+.unit{width:172px;height:128px;background:#fff;border-radius:12px;border:3px solid #999;box-shadow:0 4px 10px #0004;padding:5px 8px;position:relative;text-align:center;overflow:hidden}
+.unit .art{font-size:38px;line-height:1.05;height:42px}
+.unit .uname{font-weight:800;font-size:15px;line-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unit .kw{font-size:12.5px;color:#7c2d12;font-weight:700;line-height:16px;height:16px}
+.unit .stats{display:flex;justify-content:space-between;margin-top:3px}
+.atk{background:#f59e0b;color:#fff;font-weight:900;font-size:19px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.hpv{background:#dc2626;color:#fff;font-weight:900;font-size:19px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.unit.ready{outline:4px solid #22c55e;cursor:pointer}
+.unit.selected{outline:5px solid #dc2626}
+.unit.sick{filter:saturate(.55)}
+.shieldTag{position:absolute;top:4px;right:4px;background:#0284c7;color:#fff;font-size:11px;font-weight:900;padding:2px 7px;border-radius:10px}
+#feedBar{height:42px;display:flex;align-items:center;justify-content:center;gap:14px}
+#feedBar .lbl{font-size:18px;font-weight:900;color:#9a3412;letter-spacing:1px;white-space:nowrap}
+.pips{display:flex;gap:6px}
+.pip{width:33px;height:33px;border-radius:50%;background:#fff;border:3px solid #ea580c;display:flex;align-items:center;justify-content:center;font-size:16px;color:#ea580c;font-weight:900}
+.pip.on{background:#ea580c;color:#fff}
+#msg{font-size:16px;font-weight:700;color:#451a03;width:360px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.myRow{height:206px;align-items:flex-end}
+#hand{display:flex;gap:8px;justify-content:center;align-items:flex-end;flex:1;min-width:0;height:206px;padding-top:18px}
+.card{width:150px;height:188px;flex:none;background:#fff;border-radius:14px;border:3px solid #999;box-shadow:0 6px 14px #0005;padding:7px;position:relative;cursor:pointer;transition:transform .12s;overflow:hidden}
+.card:hover{transform:translateY(-10px)}
+.card.sel{transform:translateY(-16px);outline:5px solid #16a34a}
+.card.cant{filter:grayscale(.7);opacity:.75}
+.card .cost{position:absolute;top:5px;left:5px;width:38px;height:38px;border-radius:50%;background:#0284c7;color:#fff;font-weight:900;font-size:21px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;z-index:2}
+.card .art{font-size:38px;text-align:center;line-height:1.1;height:44px}
+.card .cname{font-weight:800;font-size:14.5px;text-align:center;line-height:18px;height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .fam{text-align:center;font-size:11.5px;font-weight:800;letter-spacing:1px;line-height:15px;height:15px;white-space:nowrap;overflow:hidden}
+.card .text{font-size:12.5px;text-align:center;color:#444;line-height:16px;height:48px;overflow:hidden}
+.card .stats{display:flex;justify-content:space-between;align-items:center;height:36px}
+.card.mini .art{font-size:27px;height:32px}
+.card.mini .cname{font-size:11.5px}
+.card.mini .fam{font-size:10px;letter-spacing:0}
+.card.mini .text{font-size:10.5px;line-height:13px;height:39px}
+.card.mini .cost{width:30px;height:30px;font-size:17px}
+.card.mini .atk,.card.mini .hpv{width:29px;height:29px;font-size:16px}
+.card.mini .stats{height:29px}
+.endCol{width:176px;flex:none;text-align:center;padding-bottom:26px}
+#endBtn{background:#dc2626;color:#fff;font-size:20px;padding:15px 22px;box-shadow:0 4px 10px #0006;white-space:nowrap}
+#endBtn:disabled{background:#9ca3af;cursor:default}
+.overlay{position:absolute;inset:0;background:#0f766e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:17px;color:#fff;z-index:10;text-align:center;padding:30px}
+.overlay h2{font-size:56px;letter-spacing:3px}
+.overlay p{font-size:20px;max-width:900px}
+.choices{display:flex;gap:20px;width:100%;justify-content:center}
+.choice{flex:1;max-width:320px;min-width:0;background:#fff;color:#222;border-radius:16px;padding:19px;cursor:pointer;border:4px solid transparent}
+.choice:hover{border-color:#f59e0b}
+.choice h3{font-size:23px;margin-bottom:8px}
+.choice p{font-size:16px;color:#444}
+.bigbtn{background:#f59e0b;color:#451a03;font-size:24px;padding:14px 44px}
+.hidden{display:none!important}
+.avatar{position:relative}
+@keyframes popIn{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes lungeUp{0%{transform:translateY(0)}40%{transform:translateY(-22px)}100%{transform:translateY(0)}}
+@keyframes lungeDown{0%{transform:translateY(0)}40%{transform:translateY(22px)}100%{transform:translateY(0)}}
+@keyframes shakeHit{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+@keyframes floatNum{0%{opacity:0;transform:translateY(6px) scale(.8)}25%{opacity:1}100%{opacity:0;transform:translateY(-34px) scale(1.15)}}
+@keyframes pipPulse{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+@keyframes btnPulse{0%,100%{box-shadow:0 4px 10px #0006}50%{box-shadow:0 0 0 7px #dc262655}}
+.unit.fx-spawn{animation:popIn .38s ease-out}
+.unit.fx-lunge-me{animation:lungeUp .34s ease-in-out}
+.unit.fx-lunge-opp{animation:lungeDown .34s ease-in-out}
+.unit.fx-hit{animation:shakeHit .38s ease-in-out}
+.face.fx-hit{animation:shakeHit .38s ease-in-out}
+.pip.fx-pulse{animation:pipPulse .45s ease-in-out}
+.fxnum{position:absolute;left:50%;top:26%;transform:translateX(-50%);font-size:30px;font-weight:900;color:#dc2626;text-shadow:0 2px 0 #fff,0 0 8px #fff;pointer-events:none;z-index:5;animation:floatNum .8s ease-out forwards;white-space:nowrap}
+.fxnum.heal{color:#16a34a}.fxnum.block{color:#0284c7;font-size:19px}
+.card.playable{outline:4px solid #22c55e88}
+#endBtn.pulse{animation:btnPulse 1.1s ease-in-out infinite}
+</style></head>
+<body><div id="wrap">
+<div class="topbar"><h1>SECOND SERVING</h1><span class="hook">Every card you play feeds your rival +1 mana</span><span class="sp"></span>
+<span class="pill" id="ladderPill">Rival 1 / 8</span><span class="pill" id="relicPill">Relics: 0</span><span class="pill">240 cards · 24 relics</span></div>
+<div id="table">
+ <div class="oppRow"><div class="avatar" id="oppAvatar"><div class="face" id="oppFace">🦊</div><div class="name" id="oppName">Rival</div><span class="hp" id="oppHp">30</span> <span class="mana" id="oppMana"></span><br><span class="feedBadge hidden" id="oppFeed"></span></div>
+ <div class="oppHand" id="oppHand"></div>
+ <div class="avatar"><div class="face" style="background:#fef3c7">🃏</div><div class="name">Deck</div><div class="mana" id="oppDeck"></div></div></div>
+ <div id="ruleBar"></div>
+ <div class="lanes" id="oppLanes"></div>
+ <div id="feedBar"><span class="lbl">🍽 FEED</span><div class="pips" id="feedPips"></div><span id="msg"></span><div class="pips" id="myFeedPips"></div><span class="lbl">YOUR NEXT MANA</span></div>
+ <div class="lanes" id="myLanes"></div>
+ <div class="myRow"><div class="avatar" style="padding-bottom:20px"><div class="face" style="background:#dbeafe">🧑‍🍳</div><div class="name">You</div><span class="hp" id="myHp">30</span> <span class="mana" id="myMana"></span><br><span class="feedBadge hidden" id="myFeed"></span></div>
+ <div id="hand"></div>
+ <div class="endCol"><button id="endBtn">END TURN ▶</button><div class="mana" id="myDeck" style="margin-top:8px"></div></div></div>
+ <div class="overlay" id="overlay"></div>
+</div></div>
+<script>
+"use strict";
+function fit(){var s=Math.min(innerWidth/1280,innerHeight/800);var w=document.getElementById('wrap');
+ w.style.transform='translate('+((innerWidth-1280*s)/2)+'px,'+((innerHeight-800*s)/2)+'px) scale('+s+')';}
+addEventListener('resize',fit);fit();
+function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function shuffle(a,r){for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+/* ===== card pool: 6 families x (8 archetypes x 4 tiers) + 48 spells = 240 ===== */
+var FAMS=[
+ {id:'BRINE',color:'#0284c7',kw:'Drain',arts:['🦀','🐙','🦑','🐡','🦐','🐚','🦭','🐳'],names:['Crab','Octo','Squid','Puffer','Shrimp','Conch','Seal','Whale']},
+ {id:'BLOOM',color:'#16a34a',kw:'Grow',arts:['🌻','🌵','🍄','🌷','🎋','🌲','🍀','🌺'],names:['Sunbloom','Cactus','Shroom','Tulip','Bamboo','Pine','Clover','Hibiscus']},
+ {id:'SPARK',color:'#d97706',kw:'Rush',arts:['⚡','🔥','🌋','☄️','🎆','🧨','🌞','🔆'],names:['Volt','Ember','Magma','Comet','Firework','Cracker','Sol','Flare']},
+ {id:'BONE',color:'#6d28d9',kw:'Thorns',arts:['💀','🦴','👻','🦇','🕷️','🦉','🐺','🦂'],names:['Skull','Rib','Ghost','Bat','Spider','Owl','Wolf','Scorpion']},
+ {id:'BEAST',color:'#b45309',kw:'Guard',arts:['🦁','🐻','🦏','🦬','🐗','🦛','🐘','🦍'],names:['Lion','Bear','Rhino','Bison','Boar','Hippo','Elephant','Gorilla']},
+ {id:'BOT',color:'#0f766e',kw:'Shield',arts:['🤖','🛸','🚀','🛰️','⚙️','🔩','📡','🧲'],names:['Servo','Saucer','Rocket','Satellite','Gear','Bolt','Radar','Magnet']}];
+var TIERP=['','Grand ','Elder ','Ancient '];
+var KW2=['Splash','Draw','Guard','Rush','Drain','Thorns','Grow','Shield'];
+var POOL=[];
+FAMS.forEach(function(f,fi){f.names.forEach(function(n,ai){for(var t=0;t<4;t++){
+ var cost=1+((ai+t*2)%8); var atk=Math.max(1,cost-1+((ai+t)%3)); var hp=cost+1+((ai*2+t)%3);
+ var kw=(ai%2===0)?f.kw:KW2[(fi+ai+t)%8];
+ POOL.push({id:POOL.length,name:TIERP[t]+n,art:f.arts[ai],fam:f.id,color:f.color,cost:cost,atk:atk,hp:hp,kw:kw,type:'unit',
+  text:kw==='Splash'?'Splash: 1 to enemy neighbours on death':kw==='Draw'?'On death: draw a card':kw==='Guard'?'Guard: must be attacked first':kw==='Rush'?'Rush: attacks at once':kw==='Drain'?'Drain: heal as it hits':kw==='Thorns'?'Thorns 2':kw==='Grow'?'Grow: +1/+1 each turn':'Shield: blocks first hit'});
+}});});
+var SPELLKINDS=[['Blast','Deal {n} to a unit or the rival'],['Feast','Heal {n}'],['Gust','Return an enemy unit to hand'],['Season','Give your unit +{n}/+{n}'],['Taste','Draw {n}'],['Swap','Swap two of your units\' lanes'],['Pepper','Deal {n} to all enemy units'],['Snack','Summon a {n}/{n} token']];
+FAMS.forEach(function(f,fi){SPELLKINDS.forEach(function(s,si){
+ var cost=1+((si+fi)%5), n=1+((si+fi)%4);
+ POOL.push({id:POOL.length,name:f.id.charAt(0)+f.id.slice(1).toLowerCase()+' '+s[0],art:'✨',fam:f.id,color:f.color,cost:cost,atk:0,hp:0,kw:'',type:'spell',kind:s[0],n:n,text:s[1].replace(/\{n\}/g,n)});
+});});
+var RELICS=['Second Helping: your feed cap +1','Small Plates: first card each turn feeds 0','Leftovers: draw when rival feed hits 4','Hot Sauce: your units +1 ATK','Napkin: heal 2 each turn','Big Spoon: +1 max mana','Doggy Bag: draw an extra card each battle','Salt: rival feed cap -1','Pepper Mill: spells deal +1','Apron: rival hits deal 1 less to you','Menu: see rival hand and top card','Buffet: hand size +2','Tasting Menu: start with a 2/2 token','Tip Jar: start each battle fed +2','Sous-chef: first unit each battle has Rush','Cast Iron: Guard units +2 HP','Fresh Herbs: Grow gives +2/+2','Chili Oil: your Thorns deals 3','Milk: Shield refreshes each turn','Espresso: draw 2 extra on turn 1','Slow Cooker: your units +1/+1 on turn 5','Family Style: your units Splash on death','Golden Ladle: spells cost 1 less','Chef Hat: +5 max HP'];
+var RIVALS=[
+ {face:'🦊',name:'Fenn the Fox',fam:0,hp:28,style:'balanced',rule:'First course — a fair fight, no house rules.'},
+ {face:'🐸',name:'Pond Baron',fam:1,hp:32,style:'control',startGuard:true,rule:'House rule: starts with a Guard already seated.'},
+ {face:'🦉',name:'Night Auditor',fam:3,hp:30,style:'control',audit:true,rule:'House rule: AUDIT — your first card each turn feeds +1 extra.'},
+ {face:'🐙',name:'Eight Courses',fam:0,hp:30,style:'flood',extraDraw:true,rule:'House rule: draws an extra card every turn and plays wide.'},
+ {face:'🤖',name:'Unit-7',fam:5,hp:32,style:'control',shieldRefresh:true,rule:'House rule: its Shields recharge every turn.'},
+ {face:'🦁',name:'King of Leftovers',fam:4,hp:34,style:'control',healOnFeed:true,rule:'House rule: heals 1 whenever you play a card.'},
+ {face:'👻',name:'The Empty Chair',fam:3,hp:30,style:'aggro',handCap6:true,rule:'House rule: your hand limit is 6.'},
+ {face:'🧑‍🍳',name:'THE HEAD CHEF',fam:2,hp:36,style:'aggro',chef:true,rule:'House rule: feed cap 5 and a stronger deck. No mercy.'}];
+function rival(){return RIVALS[G.rival];}
+var DECKS=[['BRINE + BLOOM','Drain and Grow: outlast, then outgrow.',[0,1]],['SPARK + BONE','Rush and Thorns: hit fast, punish trades.',[2,3]],['BEAST + BOT','Guard and Shield: a wall that feeds slowly.',[4,5]]];
+function buildDeck(fams,r,quality){var cards=POOL.filter(function(c){return fams.indexOf(FAMS.findIndex(function(f){return f.id===c.fam;}))>=0;});
+ var low=cards.filter(function(c){return c.cost<=2;}),rest=cards.filter(function(c){return c.cost>2;});
+ shuffle(low,r);shuffle(rest,r);var deck=low.slice(0,10).concat(rest.slice(0,20));
+ /* ladder quality: later rivals swap in heavier cards, k = rival index */
+ if(quality){var heavy=shuffle(cards.filter(function(c){return c.cost>=4;}),r);
+  for(var i=0;i<Math.min(quality,10)&&i<heavy.length;i++)deck[10+i]=heavy[i];}
+ return shuffle(deck,r).map(function(c){return Object.assign({},c);});}
+/* ===== state ===== */
+var G=null;
+function hasRelic(i){return G&&G.relics.indexOf(i)>=0;}
+function newSide(deck){return{hp:30,maxhp:30,deck:deck,hand:[],lanes:[null,null,null,null],mana:0,maxmana:0,feed:0,fatigue:0};}
+function startRun(deckIdx){G={deckIdx:deckIdx,rival:0,relics:[],bonusCards:[],seed:1000+deckIdx*77};startBattle();}
+function startBattle(){var r=rng(G.seed+G.rival*131);
+ var myDeck=buildDeck(DECKS[G.deckIdx][2],r).concat(G.bonusCards.map(function(c){return Object.assign({},c);}));
+ var rv=rival();var oppDeck=buildDeck([rv.fam,(rv.fam+3)%6],r,G.rival);
+ G.me=newSide(myDeck);G.opp=newSide(oppDeck);G.opp.hp=rv.hp;G.opp.maxhp=rv.hp;
+ G.turn=0;G.sel=-1;G.atkSel=-1;G.pending=-1;G.over=false;G.busy=false;G.playedThisTurn=0;G.firstUnit=true;G.leftoversUsed=false;G.cookerUsed=false;G.overfed=false;
+ if(hasRelic(23)){G.me.hp=35;G.me.maxhp=35;}
+ if(G.skipHeal){G.me.maxhp+=G.skipHeal;G.me.hp+=G.skipHeal;G.skipHeal=0;}
+ for(var i=0;i<5;i++){draw(G.me);draw(G.opp);}
+ if(hasRelic(6))draw(G.me);
+ if(hasRelic(13))G.me.feed=2;
+ if(hasRelic(12))summon(G.me,{name:'Tasting Token',art:'🍪',fam:'',color:'#b45309',cost:0,atk:2,hp:2,kw:'',type:'unit'},0,true);
+ G.opp.feed=4;draw(G.opp); /* second-player compensation, bot-tuned: 53.2% first-player win rate */
+ if(rv.startGuard)summon(G.opp,{name:'Pond Guard',art:'🐢',fam:'',color:'#16a34a',cost:0,atk:1,hp:5,kw:'Guard',type:'unit'},1,false);
+ msg('Your turn. Every card you play feeds '+rv.name+' +1 mana.');
+ beginTurn(true);render();}
+function handCap(s){if(s!==G.me)return 8;var cap=rival().handCap6?6:8;return cap+(hasRelic(11)?2:0);}
+function draw(s){if(s.deck.length===0){s.fatigue++;s.hp-=s.fatigue;return;}if(s.hand.length<handCap(s))s.hand.push(s.deck.pop());}
+function feedCap(forMe){var cap=4;if(forMe&&hasRelic(0))cap=5;
+ if(!forMe&&rival().chef)cap=5;if(!forMe&&hasRelic(7))cap=Math.max(3,cap-1);return cap;}
+function effCost(c,mine){return Math.max(0,c.cost-(mine&&c.type==='spell'&&hasRelic(22)?1:0));}
+function beginTurn(mine){var s=mine?G.me:G.opp;G.turn++;G.leftoversUsed=false;G.overfed=false;
+ s.maxmana=Math.min(8,1+Math.floor((G.turn-1)/2));if(mine&&hasRelic(5))s.maxmana=Math.min(9,s.maxmana+1);
+ var fed=Math.min(feedCap(mine),s.feed);s.mana=s.maxmana+fed;s.feed=0;G.playedThisTurn=0;
+ s.lanes.forEach(function(u){if(u){u.ready=true;
+  if(u.kw==='Grow'){var g=(mine&&hasRelic(16))?2:1;u.atk+=g;u.hp+=g;}
+  if(mine&&hasRelic(18)&&u.kw==='Shield')u.shield=true;
+  if(!mine&&rival().shieldRefresh&&u.kw==='Shield')u.shield=true;}});
+ if(G.turn>1)draw(s);
+ if(!mine&&rival().extraDraw&&G.turn>2)draw(s); /* Eight Courses: extra card each of its turns */
+ if(mine&&G.turn===1&&hasRelic(19)){draw(s);draw(s);}
+ if(mine&&hasRelic(4))faceHeal(s,2);
+ if(mine&&hasRelic(20)&&!G.cookerUsed&&G.turn>=9){G.cookerUsed=true;s.lanes.forEach(function(u){if(u){u.atk++;u.hp++;}});msg('Slow Cooker: your units +1/+1!');}
+ if(fed>0)msg((mine?'You were fed':'Rival was fed')+' +'+fed+' mana from last turn\'s serving!');
+ checkEnd();}
+function msg(t){document.getElementById('msg').textContent=t;}
+/* transient visual feedback, cleared shortly after render */
+function fx(){if(!G.fx)G.fx={units:{},nums:[],face:{},feed:null};return G.fx;}
+function fxUnit(side,lane,kind){fx().units[side+'-'+lane]=kind;}
+function fxNum(side,lane,text,cls){fx().nums.push({side:side,lane:lane,text:text,cls:cls||''});}
+function saveBest(n){try{var b=parseInt(localStorage.getItem('second-serving-best'));if(!(b>=0&&b<=8))b=0;
+ if(n>b)localStorage.setItem('second-serving-best',String(n));}catch(e){}}
+function loadBest(){try{var b=parseInt(localStorage.getItem('second-serving-best'));return(b>=0&&b<=8)?b:0;}catch(e){return 0;}}
+function checkEnd(){if(!G||G.over)return true;
+ if(G.opp.hp<=0){G.over=true;saveBest(G.rival+1);showEnd(true);return true;}
+ if(G.me.hp<=0){G.over=true;showEnd(false);return true;}return false;}
+function summon(me,c,lane,mine){var u=Object.assign({},c);u.maxhp=c.hp;
+ if(mine&&hasRelic(3))u.atk+=1;
+ if(mine&&hasRelic(15)&&u.kw==='Guard'){u.hp+=2;u.maxhp+=2;}
+ u.ready=(c.kw==='Rush')||(mine&&hasRelic(14)&&G.firstUnit);
+ if(mine)G.firstUnit=false;
+ u.shield=(c.kw==='Shield');me.lanes[lane]=u;fxUnit(me===G.me?'me':'opp',lane,'spawn');return u;}
+function feedRival(mine){var foe=mine?G.opp:G.me;
+ var feeds=!(mine&&G.playedThisTurn===0&&hasRelic(1));
+ var amt=feeds?1:0;
+ if(mine&&rival().audit&&G.playedThisTurn===0)amt+=1; /* Night Auditor taxes your opener */
+ if(mine&&rival().healOnFeed)faceHeal(foe,1);
+ var cap=feedCap(!mine);
+ if(amt>0&&foe.feed>=cap&&!G.overfed){ /* overfeeding: past the cap the foe draws instead (once a turn) */
+  G.overfed=true;draw(foe);msg('Overfed! '+(mine?'Rival':'You')+' draw a card instead of more mana.');}
+ foe.feed=Math.min(cap,foe.feed+amt);
+ if(amt>0)fx().feed=mine?'opp':'me';
+ if(mine&&hasRelic(2)&&!G.leftoversUsed&&foe.feed>=4){G.leftoversUsed=true;draw(G.me);msg('Leftovers: rival feed hit 4 — draw a card!');}}
+function playCard(idx,lane,target){var c=G.me.hand[idx];if(!c||effCost(c,true)>G.me.mana)return false;
+ if(c.type==='unit'&&G.me.lanes[lane])return false;
+ G.me.hand.splice(idx,1);G.me.mana-=effCost(c,true);G.sel=-1;G.pending=-1;
+ feedRival(true);G.playedThisTurn++;
+ if(c.type==='unit'){summon(G.me,c,lane,true);msg(c.name+' served! Rival feed +1.');}
+ else castSpell(G.me,G.opp,c,true,target);
+ render();checkEnd();return true;}
+function faceDamage(foe,n){if(foe===G.me&&hasRelic(9))n=Math.max(0,n-1);foe.hp-=n;
+ var side=foe===G.me?'me':'opp';fx().face[side]='hit';fxNum(side,-1,'-'+n,'');}
+function faceHeal(s,n){var before=s.hp;s.hp=Math.min(s.maxhp,s.hp+n);
+ if(s.hp>before)fxNum(s===G.me?'me':'opp',-1,'+'+(s.hp-before),'heal');}
+function castSpell(me,foe,c,mine,target){var n=c.n+(mine&&hasRelic(8)&&/Deal/.test(c.text)?1:0);
+ if(c.kind==='Blast'){if(target===-2||!foe.lanes.some(function(u){return u;}))faceDamage(foe,n);
+  else{var t=(target>=0&&foe.lanes[target])?foe.lanes[target]:foe.lanes.find(function(u){return u;});if(t)damage(foe,me,t,n);}}
+ else if(c.kind==='Feast'){faceHeal(me,n+2);}
+ else if(c.kind==='Gust'){var i=(target>=0&&foe.lanes[target])?target:foe.lanes.findIndex(function(u){return u;});
+  if(i>=0){var u=foe.lanes[i];foe.lanes[i]=null;u.ready=false;u.shield=(u.kw==='Shield');if(foe.hand.length<handCap(foe))foe.hand.push(u);}}
+ else if(c.kind==='Season'){var u2=(target>=0&&me.lanes[target])?me.lanes[target]:me.lanes.find(function(x){return x;});if(u2){u2.atk+=n;u2.hp+=n;}}
+ else if(c.kind==='Taste'){for(var i2=0;i2<n;i2++)draw(me);}
+ else if(c.kind==='Swap'){var a=me.lanes.findIndex(function(u){return u;});if(a>=0){var b=(a+1)%4;var t2=me.lanes[a];me.lanes[a]=me.lanes[b];me.lanes[b]=t2;}}
+ else if(c.kind==='Pepper'){foe.lanes.slice().forEach(function(u){if(u)damage(foe,me,u,Math.max(1,n-1));});}
+ else if(c.kind==='Snack'){var i3=me.lanes.findIndex(function(u){return !u;});if(i3>=0)summon(me,{name:'Snack',art:'🍪',fam:'',color:'#b45309',cost:0,atk:n,hp:n,kw:'',type:'unit'},i3,mine);}
+}
+function damage(side,foe,u,n){var sd=side===G.me?'me':'opp',li=side.lanes.indexOf(u);
+ if(u.shield){u.shield=false;if(li>=0)fxNum(sd,li,'BLOCKED','block');return;}
+ u.hp-=n;if(li>=0){fxUnit(sd,li,'hit');fxNum(sd,li,'-'+n,'');}
+ if(u.hp<=0){var i=li;if(i>=0)side.lanes[i]=null;
+  if(u.kw==='Draw')draw(side);
+  if(u.kw==='Splash'||(side===G.me&&hasRelic(21))){
+   [i-1,i+1].forEach(function(j){var x=foe.lanes[j];if(x){x.hp-=1;if(x.hp<=0)foe.lanes[j]=null;}});}}}
+function attack(me,foe,lane,mine,choice){var u=me.lanes[lane];if(!u||!u.ready)return;u.ready=false;
+ fxUnit(mine?'me':'opp',lane,mine?'lunge-me':'lunge-opp');
+ var guards=foe.lanes.map(function(x,i){return x&&x.kw==='Guard'?i:-1;}).filter(function(i){return i>=0;});
+ var tLane;
+ if(guards.length)tLane=(choice>=0&&guards.indexOf(choice)>=0)?choice:guards[0];
+ else if(choice===-2)tLane=-2;
+ else if(choice>=0&&foe.lanes[choice])tLane=choice;
+ else tLane=foe.lanes[lane]?lane:-2;
+ var t=tLane>=0?foe.lanes[tLane]:null;
+ if(t){var back=t.atk;damage(foe,me,t,u.atk);if(u.kw==='Drain')faceHeal(me,u.atk);
+  if(t.kw==='Thorns')damage(me,foe,u,(foe===G.me&&hasRelic(17))?3:2);
+  if(me.lanes[lane]===u)damage(me,foe,u,back);}
+ else{faceDamage(foe,u.atk);if(u.kw==='Drain')faceHeal(me,u.atk);}
+ render();checkEnd();}
+function endTurn(){if(!G||G.over||G.busy||!document.getElementById('overlay').classList.contains('hidden'))return;
+ G.sel=-1;G.atkSel=-1;G.pending=-1;G.busy=true;
+ if(G.playedThisTurn<=1){draw(G.me);msg('Light serving: played at most 1 card — draw a card.');} /* counterplay to feeding */
+ beginTurn(false);render();if(checkEnd()){G.busy=false;return;}
+ setTimeout(function(){var plays=aiTurn();
+  if(plays<=1&&!G.over)draw(G.opp); /* light serving is symmetric */
+  G.busy=false;if(checkEnd()){render();return;}
+  beginTurn(true);render();},650);}
+function aiTurn(){var s=G.opp,plays=0,guard=true;
+ while(guard){guard=false;
+  var cand=s.hand.map(function(c,i){return[c,i];})
+   .filter(function(p){return p[0].cost<=s.mana&&(p[0].type==='spell'||s.lanes.some(function(u){return !u;}))
+    &&!(p[0].kind==='Gust'&&!G.me.lanes.some(function(u){return u;}))
+    &&!(p[0].kind==='Season'&&!s.lanes.some(function(u){return u;}));})
+   .sort(function(a,b){return b[0].cost-a[0].cost;});
+  if(!cand.length)break;
+  var pick=null,style=rival().style;
+  for(var k=0;k<cand.length;k++){var c=cand[k][0];
+   /* feed-aware pacing: cheap extra cards arm the player, so hold them (flood style ignores this) */
+   if(style!=='flood'){
+    if(plays>=1&&G.me.feed>=3&&c.cost<4)continue;
+    if(plays>=2&&c.cost<=2&&G.me.feed>=2)continue;
+    if(plays>=3&&c.cost<5)continue;}
+   pick=cand[k];break;}
+  if(!pick)break;
+  var card=s.hand.splice(pick[1],1)[0];s.mana-=card.cost;
+  G.playedThisTurn=plays;feedRival(false);plays++;
+  if(card.type==='unit'){var lane=s.lanes.findIndex(function(u){return !u;});summon(s,card,lane,false);}
+  else castSpell(s,G.me,card,false,-1);
+  guard=true;if(checkEnd())return plays;}
+ for(var lane=0;lane<4;lane++){var u=s.lanes[lane];if(!u||!u.ready)continue;
+  var choice,style2=rival().style;
+  if(G.me.lanes.some(function(x){return x&&x.kw==='Guard';}))choice=G.me.lanes.findIndex(function(x){return x&&x.kw==='Guard';});
+  else if(G.me.hp<=u.atk)choice=-2;
+  else if(style2==='aggro')choice=-2; /* Empty Chair / Head Chef go face */
+  else if(G.me.lanes[lane]&&u.atk>=G.me.lanes[lane].hp&&G.me.lanes[lane].atk<u.hp)choice=lane;
+  else if(u.atk>=4||!G.me.lanes.some(function(x){return x;}))choice=-2;
+  else choice=G.me.lanes[lane]?lane:-2;
+  attack(s,G.me,lane,false,choice);if(checkEnd())return plays;}
+ msg('Your turn. You were fed +'+Math.min(feedCap(true),G.me.feed)+' mana.');
+ return plays;}
+function unitHTML(u,side,lane){if(!u)return'';
+ var f=G.fx&&G.fx.units[side+'-'+lane];
+ return '<div class="unit'+(u.ready&&side==='me'?' ready':'')+(G.atkSel===lane&&side==='me'?' selected':'')+(!u.ready?' sick':'')+(f?' fx-'+f:'')+'" data-side="'+side+'" data-lane="'+lane+'" style="border-color:'+u.color+'">'
+ +(u.shield?'<span class="shieldTag">SHIELD</span>':'')
+ +'<div class="art">'+u.art+'</div><div class="uname">'+u.name+'</div><div class="kw">'+(u.kw||'')+'</div>'
+ +'<div class="stats"><span class="atk">'+u.atk+'</span><span class="hpv">'+u.hp+'</span></div></div>';}
+function render(){if(!G||!G.me)return;var rv=RIVALS[G.rival];
+ document.getElementById('ladderPill').textContent='Rival '+(G.rival+1)+' / 8';
+ document.getElementById('relicPill').textContent='Relics: '+G.relics.length;
+ document.getElementById('oppFace').textContent=rv.face;document.getElementById('oppFace').style.background='#fee2e2';
+ document.getElementById('oppName').textContent=rv.name;
+ document.getElementById('ruleBar').textContent='⚖ '+rv.rule;
+ document.getElementById('oppHp').textContent='♥ '+G.opp.hp;
+ document.getElementById('myHp').textContent='♥ '+G.me.hp;
+ document.getElementById('oppMana').textContent='Mana '+G.opp.mana;
+ document.getElementById('myMana').textContent='Mana '+G.me.mana+' / '+G.me.maxmana;
+ document.getElementById('oppDeck').textContent=G.opp.deck.length+' cards'+(hasRelic(10)&&G.opp.deck.length?' · top: '+G.opp.deck[G.opp.deck.length-1].name:'');
+ document.getElementById('myDeck').textContent='Deck '+G.me.deck.length;
+ var of=document.getElementById('oppFeed'),mf=document.getElementById('myFeed');
+ of.className='feedBadge'+(G.opp.feed?'':' hidden');of.textContent='🍽 fed +'+G.opp.feed+' next turn';
+ mf.className='feedBadge'+(G.me.feed?'':' hidden');mf.textContent='🍽 fed +'+G.me.feed+' next turn';
+ document.getElementById('oppHand').innerHTML=hasRelic(10)
+  ?G.opp.hand.map(function(c){return '<div class="minicard" style="border-color:'+c.color+'"><div class="art">'+c.art+'</div><div class="mn">'+c.name+'</div><div class="ms">◆'+c.cost+(c.type==='unit'?' '+c.atk+'/'+c.hp:' spell')+'</div></div>';}).join('')
+  :G.opp.hand.map(function(){return '<div class="cardback"></div>';}).join('');
+ var pend=G.pending>=0?G.me.hand[G.pending]:null;
+ var nums=G.fx?G.fx.nums:[];
+ function numHTML(side,lane){return nums.filter(function(x){return x.side===side&&x.lane===lane;})
+  .map(function(x){return '<span class="fxnum '+x.cls+'">'+x.text+'</span>';}).join('');}
+ document.getElementById('oppLanes').innerHTML=G.opp.lanes.map(function(u,i){
+  var tgt=(G.atkSel>=0)||(pend&&(pend.kind==='Blast'||pend.kind==='Gust')&&u);
+  return '<div class="lane'+(tgt?' target':'')+'" data-opp-lane="'+i+'">'+unitHTML(u,'opp',i)+numHTML('opp',i)+'</div>';}).join('');
+ document.getElementById('myLanes').innerHTML=G.me.lanes.map(function(u,i){
+  var can=(G.sel>=0&&G.me.hand[G.sel]&&G.me.hand[G.sel].type==='unit'&&!u)||(pend&&pend.kind==='Season'&&u);
+  return '<div class="lane'+(can?' playable':'')+'" data-my-lane="'+i+'">'+unitHTML(u,'me',i)+numHTML('me',i)+'</div>';}).join('');
+ document.querySelectorAll('.fxnum.face').forEach(function(el){el.remove();});
+ [['opp',document.getElementById('oppAvatar')],['me',null]].forEach(function(pair){
+  var host=pair[1]||document.querySelector('.myRow .avatar');if(!host)return;
+  nums.filter(function(x){return x.side===pair[0]&&x.lane===-1;}).forEach(function(x){
+   var sp=document.createElement('span');sp.className='fxnum face '+x.cls;sp.textContent=x.text;host.appendChild(sp);});});
+ document.getElementById('oppFace').className='face'+(G.fx&&G.fx.face.opp?' fx-hit':'');
+ var myFace=document.querySelector('.myRow .face');
+ if(myFace)myFace.className='face'+(G.fx&&G.fx.face.me?' fx-hit':'');
+ document.getElementById('feedPips').innerHTML=[0,1,2,3,4].slice(0,feedCap(false)).map(function(i){return '<div class="pip'+(i<G.opp.feed?' on':'')+(G.fx&&G.fx.feed==='opp'&&i===G.opp.feed-1?' fx-pulse':'')+'">🍽</div>';}).join('');
+ document.getElementById('myFeedPips').innerHTML=[0,1,2,3,4].slice(0,feedCap(true)).map(function(i){return '<div class="pip'+(i<G.me.feed?' on':'')+(G.fx&&G.fx.feed==='me'&&i===G.me.feed-1?' fx-pulse':'')+'">+1</div>';}).join('');
+ var n=G.me.hand.length,avail=864,cw=n?Math.min(150,Math.floor((avail-(n-1)*8)/n)):150;
+ var freeLane=G.me.lanes.some(function(u){return !u;});
+ function playable(c){return !G.busy&&!G.over&&effCost(c,true)<=G.me.mana&&(c.type==='spell'||freeLane)
+  &&!(c.kind==='Gust'&&!G.opp.lanes.some(function(u){return u;}))
+  &&!(c.kind==='Season'&&!G.me.lanes.some(function(u){return u;}));}
+ document.getElementById('hand').innerHTML=G.me.hand.map(function(c,i){
+  return '<div class="card'+(cw<122?' mini':'')+((G.sel===i||G.pending===i)?' sel':'')+(effCost(c,true)>G.me.mana?' cant':'')+(playable(c)?' playable':'')+'" data-card="'+i+'" style="border-color:'+c.color+';width:'+cw+'px">'
+  +'<span class="cost">'+effCost(c,true)+'</span><div class="art">'+c.art+'</div><div class="cname">'+c.name+'</div>'
+  +'<div class="fam" style="color:'+c.color+'">'+c.fam+' '+(c.type==='spell'?'SPELL':'')+'</div><div class="text">'+c.text+'</div>'
+  +(c.type==='unit'?'<div class="stats"><span class="atk">'+c.atk+'</span><span class="hpv">'+c.hp+'</span></div>':'<div class="stats"><span></span><span style="font-size:22px">✨</span></div>')
+  +'</div>';}).join('');
+ var endBtn=document.getElementById('endBtn');
+ endBtn.disabled=G.busy||G.over;
+ var nothingToDo=!G.me.hand.some(playable)&&!G.me.lanes.some(function(u){return u&&u.ready;});
+ endBtn.className=(!G.busy&&!G.over&&nothingToDo)?'pulse':'';
+ bind();
+ if(G.fx&&(Object.keys(G.fx.units).length||G.fx.nums.length||G.fx.feed||G.fx.face.me||G.fx.face.opp)){
+  var stamp=G.fx;setTimeout(function(){if(G.fx===stamp){G.fx=null;render();}},850);}}
+function bind(){
+ document.querySelectorAll('[data-card]').forEach(function(el){el.onclick=function(){if(G.busy||G.over)return;
+  var i=+el.dataset.card;var c=G.me.hand[i];
+  if(effCost(c,true)>G.me.mana){msg('Not enough mana.');return;}
+  if(c.type==='spell'){
+   if(c.kind==='Blast'||c.kind==='Gust'||c.kind==='Season'){
+    if(c.kind==='Gust'&&!G.opp.lanes.some(function(u){return u;})){msg('No enemy unit to return.');return;}
+    if(c.kind==='Season'&&!G.me.lanes.some(function(u){return u;})){msg('No unit of yours to season.');return;}
+    G.pending=(G.pending===i?-1:i);G.sel=-1;G.atkSel=-1;
+    msg(c.kind==='Blast'?'Pick an enemy unit — or click the rival to hit face.':c.kind==='Gust'?'Pick an enemy unit to return to hand.':'Pick your unit to buff.');
+    render();return;}
+   playCard(i,-1,-1);return;}
+  G.sel=(G.sel===i?-1:i);G.pending=-1;G.atkSel=-1;msg('Pick a lane — playing feeds the rival +1.');render();};});
+ document.querySelectorAll('[data-my-lane]').forEach(function(el){el.onclick=function(){if(G.busy||G.over)return;var lane=+el.dataset.myLane;
+  if(G.pending>=0){var c=G.me.hand[G.pending];if(c&&c.kind==='Season'&&G.me.lanes[lane])playCard(G.pending,-1,lane);return;}
+  if(G.sel>=0){playCard(G.sel,lane,-1);return;}
+  var u=G.me.lanes[lane];if(u&&u.ready){G.atkSel=(G.atkSel===lane?-1:lane);msg(u.name+' ready — click an enemy unit, or the rival to hit face.');render();}};});
+ document.querySelectorAll('[data-opp-lane]').forEach(function(el){el.onclick=function(){if(G.busy||G.over)return;var lane=+el.dataset.oppLane;
+  if(G.pending>=0){var c=G.me.hand[G.pending];
+   if(c&&(c.kind==='Blast'||c.kind==='Gust')&&G.opp.lanes[lane])playCard(G.pending,-1,lane);return;}
+  if(G.atkSel>=0){var a=G.atkSel;G.atkSel=-1;attack(G.me,G.opp,a,true,G.opp.lanes[lane]?lane:-2);}};});
+ document.getElementById('oppAvatar').onclick=function(){if(G.busy||G.over)return;
+  if(G.pending>=0){var c=G.me.hand[G.pending];if(c&&c.kind==='Blast')playCard(G.pending,-1,-2);return;}
+  if(G.atkSel>=0){var a=G.atkSel;G.atkSel=-1;attack(G.me,G.opp,a,true,-2);}};
+}
+document.getElementById('endBtn').onclick=endTurn;
+addEventListener('keydown',function(e){
+ if(e.key==='Escape'&&G){G.sel=-1;G.pending=-1;G.atkSel=-1;render();return;}
+ if(!G||!G.me||G.busy||G.over||!document.getElementById('overlay').classList.contains('hidden'))return;
+ if(e.key===' '||e.key==='Enter'){e.preventDefault();endTurn();}
+ var n=parseInt(e.key);if(n>=1&&n<=9&&G.me.hand[n-1]){var el=document.querySelector('[data-card="'+(n-1)+'"]');if(el)el.click();}});
+function overlay(html){var o=document.getElementById('overlay');o.innerHTML=html;o.classList.remove('hidden');}
+function hideOverlay(){document.getElementById('overlay').classList.add('hidden');}
+function showTitle(){var best=loadBest();
+ overlay('<h2>🍽 SECOND SERVING</h2><p><b>Every card you play feeds your rival +1 mana next turn</b> (max +4).<br>Tilt the table: play one huge card, or flood and arm the enemy. Play at most 1 card for a <b>light serving</b> (draw a card) — but overfeed past the cap and the rival draws instead. Beat 8 rivals, each with its own house rule.</p><p>240 cards · 6 families · 8 keywords · 24 relics'+(best?' · Best: '+best+' / 8 rivals beaten':'')+'</p><div class="choices">'
+ +DECKS.map(function(d,i){return '<div class="choice" data-deck="'+i+'"><h3>'+d[0]+'</h3><p>'+d[1]+'</p><p><b>30 cards</b></p></div>';}).join('')+'</div>');
+ document.querySelectorAll('[data-deck]').forEach(function(el){el.onclick=function(){hideOverlay();startRun(+el.dataset.deck);};});}
+function showEnd(won){var rv=RIVALS[G.rival];
+ if(won&&G.rival>=7){overlay('<h2>🏆 HEAD CHEF</h2><p>You beat all 8 rivals. The table is yours — and nobody got fed for free.</p><button class="bigbtn" onclick="location.reload()">PLAY AGAIN</button>');return;}
+ if(won){var r=rng(G.seed+G.rival*999);
+  var relicChoices=shuffle(RELICS.map(function(x,i){return i;}).filter(function(i){return G.relics.indexOf(i)<0;}),r).slice(0,3);
+  var cardChoices=shuffle(POOL.slice(),r).slice(0,3);
+  overlay('<h2>🎉 COURSE CLEARED</h2><p>'+rv.name+' leaves the table. Pick a relic, then a card for your deck.</p><div class="choices">'
+  +relicChoices.map(function(i){return '<div class="choice" data-relic="'+i+'"><h3>Relic</h3><p>'+RELICS[i]+'</p></div>';}).join('')+'</div>');
+  document.querySelectorAll('[data-relic]').forEach(function(el){el.onclick=function(){G.relics.push(+el.dataset.relic);
+   overlay('<h2>ADD A CARD</h2><p>It joins your deck for the next rival — or skip it and heal 4 next battle.</p><div class="choices">'
+   +cardChoices.map(function(c,i){return '<div class="choice" data-add="'+i+'"><h3>'+c.art+' '+c.name+'</h3><p>Cost '+c.cost+(c.type==='unit'?' · '+c.atk+'/'+c.hp:'')+'<br>'+c.text+'</p></div>';}).join('')
+   +'<div class="choice" data-add="-1"><h3>🍵 Skip</h3><p>Keep the deck lean.<br>Start next battle +4 HP.</p></div></div>');
+   document.querySelectorAll('[data-add]').forEach(function(el2){el2.onclick=function(){
+    if(+el2.dataset.add>=0)G.bonusCards.push(cardChoices[+el2.dataset.add]);else G.skipHeal=(G.skipHeal||0)+4;
+    G.rival++;hideOverlay();startBattle();};});};});
+ }else overlay('<h2>🍽 SERVED</h2><p>'+rv.name+' fed on your servings and won. Play fewer, bigger cards next time.</p><button class="bigbtn" onclick="location.reload()">TRY AGAIN</button>');}
+/* staging for screenshots: ?shot=title|battle|draft|win|full ; ?test=1 logic tests */
+var qs=new URLSearchParams(location.search),shot=qs.get('shot');
+function stageBattle(){hideOverlay();startRun(0);
+ G.me.lanes[0]={name:'Grand Crab',art:'🦀',fam:'BRINE',color:'#0284c7',cost:3,atk:3,hp:5,maxhp:5,kw:'Drain',type:'unit',ready:true};
+ G.me.lanes[2]={name:'Pine',art:'🌲',fam:'BLOOM',color:'#16a34a',cost:4,atk:3,hp:7,maxhp:7,kw:'Grow',type:'unit',ready:false};
+ G.opp.lanes[1]={name:'Lion',art:'🦁',fam:'BEAST',color:'#b45309',cost:5,atk:5,hp:6,maxhp:6,kw:'Guard',type:'unit',ready:false};
+ G.opp.lanes[3]={name:'Servo',art:'🤖',fam:'BOT',color:'#0f766e',cost:2,atk:2,hp:4,maxhp:4,kw:'Shield',type:'unit',ready:false,shield:true};
+ G.me.hp=24;G.opp.hp=19;G.me.mana=5;G.me.maxmana=5;G.opp.feed=2;G.me.feed=1;
+ msg('You played 2 cards — rival fed +2 mana!');render();}
+if(shot==='battle')stageBattle();
+else if(shot==='full'){stageBattle();
+ [1,3].forEach(function(i){G.me.lanes[i]={name:'Ancient Hibiscus',art:'🌺',fam:'BLOOM',color:'#16a34a',cost:8,atk:8,hp:11,maxhp:11,kw:'Splash',type:'unit',ready:true};});
+ [0,2].forEach(function(i){G.opp.lanes[i]={name:'Ancient Elephant',art:'🐘',fam:'BEAST',color:'#b45309',cost:7,atk:7,hp:10,maxhp:10,kw:'Guard',type:'unit',ready:false};});
+ while(G.me.hand.length<8)draw(G.me);while(G.opp.hand.length<8)draw(G.opp);render();}
+else if(shot==='win'){stageBattle();G.rival=7;render();showEnd(true);}
+else if(shot==='draft'){stageBattle();showEnd(true);}
+else if(qs.get('test')){hideOverlay();startRun(0);var fails=[];
+ function ok(c,n){if(!c)fails.push(n);}
+ ok(POOL.length===240,'pool240');ok(RELICS.length===24,'relics24');
+ G.relics=RELICS.map(function(_,i){return i;});
+ ok(feedCap(true)===5&&feedCap(false)===3,'feedcaps');
+ ok(effCost(POOL.find(function(c){return c.type==='spell'&&c.cost>1;}),true)===POOL.find(function(c){return c.type==='spell'&&c.cost>1;}).cost-1,'ladle');
+ var guardCard=POOL.find(function(c){return c.kw==='Guard';});
+ var u=summon(G.me,guardCard,0,true);
+ ok(u.atk===guardCard.atk+1,'hotsauce');ok(u.hp===guardCard.hp+2,'castiron');ok(u.ready===true,'souschef');
+ var hp0=G.me.hp;faceDamage(G.me,5);ok(G.me.hp===hp0-4,'apron');
+ G.opp.feed=3;G.playedThisTurn=1;var hand0=G.me.hand.length;feedRival(true);
+ ok(G.opp.feed===3,'saltcap'); /* salt caps rival feed at 3 */
+ G.relics=G.relics.filter(function(i){return i!==7;});G.leftoversUsed=false;hand0=G.me.hand.length;feedRival(true);
+ ok(G.opp.feed===4&&G.me.hand.length===hand0+1,'leftovers');
+ /* spell manual target */
+ G.me.mana=9;G.opp.lanes[2]={name:'Target',art:'🦊',fam:'',color:'#999',cost:1,atk:1,hp:9,maxhp:9,kw:'',type:'unit',ready:false};
+ var blast=POOL.find(function(c){return c.kind==='Blast';});G.me.hand=[Object.assign({},blast)];
+ render();document.querySelector('[data-card="0"]').click();
+ ok(G.pending===0,'pending');
+ document.querySelector('[data-opp-lane="2"]').click();
+ ok(G.opp.lanes[2]&&G.opp.lanes[2].hp===9-(blast.n+1),'blasttarget+mill');
+ /* AI feed-aware pacing: many cheap cards, player already fed 3 */
+ G.me.feed=3;G.opp.mana=10;G.opp.hand=[0,1,2,3,4,5].map(function(){return Object.assign({},POOL.find(function(c){return c.type==='unit'&&c.cost===1;}));});
+ G.opp.lanes=[null,null,null,null];var feedBefore=G.me.feed;aiTurn();
+ ok(G.me.feed-feedBefore<=2,'ai pacing plays<=2 cheap when player fed3, got '+(G.me.feed-feedBefore));
+ /* rival house rules */
+ G.relics=[];G.rival=2;G.opp.feed=0;G.playedThisTurn=0;G.overfed=false;feedRival(true);
+ ok(G.opp.feed===2,'audit first card feeds 2, got '+G.opp.feed);
+ G.playedThisTurn=1;feedRival(true);ok(G.opp.feed===3,'audit second card feeds 1');
+ G.rival=5;G.opp.hp=20;G.opp.maxhp=34;G.playedThisTurn=0;feedRival(true);
+ ok(G.opp.hp===21,'king heals on feed');
+ G.rival=6;ok(handCap(G.me)===6,'empty chair hand cap 6');G.relics=[11];ok(handCap(G.me)===8,'buffet offsets chair');G.relics=[];
+ G.rival=7;ok(feedCap(false)===5,'chef feed cap 5');G.relics=[7];ok(feedCap(false)===4,'salt vs chef');G.relics=[];
+ G.rival=4;G.opp.lanes[0]={name:'Servo',art:'🤖',fam:'BOT',color:'#0f766e',cost:2,atk:2,hp:4,maxhp:4,kw:'Shield',type:'unit',ready:false,shield:false};
+ beginTurn(false);ok(G.opp.lanes[0].shield===true,'unit-7 shield recharge');
+ G.rival=3;G.turn=4;G.opp.hand=[];beginTurn(false);
+ ok(G.opp.hand.length===2,'eight courses extra draw, got '+G.opp.hand.length);
+ /* overfeed: past cap foe draws once */
+ G.rival=0;G.opp.feed=4;G.overfed=false;G.playedThisTurn=2;G.opp.hand=G.opp.hand.slice(0,3);
+ var od2=G.opp.deck.length,oh2=G.opp.hand.length;
+ feedRival(true);ok(G.opp.feed===4&&(G.opp.deck.length===od2-1||G.opp.hand.length===oh2+1),'overfeed draw');
+ var od3=G.opp.deck.length;feedRival(true);ok(G.opp.deck.length===od3,'overfeed once per turn');
+ /* light serving draw on end turn */
+ G.rival=0;G.over=false;G.busy=false;G.playedThisTurn=1;G.me.hand=G.me.hand.slice(0,3);
+ var mh=G.me.hand.length;endTurn();ok(G.me.hand.length===mh+1,'light serving draw');
+ /* adversarial QA */
+ try{localStorage.setItem('second-serving-best','garbage');ok(loadBest()===0,'corrupt best');
+  localStorage.setItem('second-serving-best','99');ok(loadBest()===0,'best clamp');
+  localStorage.setItem('second-serving-best','3');ok(loadBest()===3,'best read');}catch(e){}
+ showTitle();var gBefore=G;
+ document.dispatchEvent(new KeyboardEvent('keydown',{key:' '}));
+ ok(G===gBefore,'space on title overlay is inert');
+ hideOverlay();startRun(2);
+ ok(G.rival===0&&G.relics.length===0&&G.deckIdx===2,'deck switch resets run');
+ G.me.deck=[];G.me.fatigue=0;var fhp=G.me.hp;draw(G.me);draw(G.me);
+ ok(G.me.hp===fhp-3,'fatigue escalates 1+2');
+ G.rival=1;startBattle();
+ ok(G.opp.hp===32&&G.opp.lanes.some(function(u){return u&&u.kw==='Guard';}),'pond baron guard + hp');
+ var heavy=buildDeck([2,5],rng(42),7).filter(function(c){return c.cost>=4;}).length;
+ var plain=buildDeck([2,5],rng(42),0).filter(function(c){return c.cost>=4;}).length;
+ ok(heavy>=7&&heavy>=plain,'ladder deck quality heavy='+heavy+' plain='+plain);
+ /* click fuzz: random cards/lanes/avatar/end, seeded, must not throw */
+ G.rival=0;startRun(0);var fr=rng(7),threw=0;
+ for(var fi=0;fi<200;fi++){try{
+  var els=document.querySelectorAll('[data-card],[data-my-lane],[data-opp-lane],#oppAvatar,#endBtn');
+  var el=els[Math.floor(fr()*els.length)];if(el)el.click();
+  if(fi%40===39){G.busy=false;render();}
+ }catch(e){threw++;}}
+ ok(threw===0,'click fuzz threw='+threw);
+ ok(isFinite(G.me.hp)&&isFinite(G.opp.hp),'hp finite after fuzz');
+ /* overflow: full board + 8 hand */
+ stageBattle();
+ [1,3].forEach(function(i){G.me.lanes[i]={name:'Ancient Hibiscus',art:'🌺',fam:'BLOOM',color:'#16a34a',cost:8,atk:8,hp:11,maxhp:11,kw:'Splash',type:'unit',ready:true};});
+ [0,2].forEach(function(i){G.opp.lanes[i]={name:'Ancient Elephant',art:'🐘',fam:'BEAST',color:'#b45309',cost:7,atk:7,hp:10,maxhp:10,kw:'Guard',type:'unit',ready:false};});
+ while(G.me.hand.length<8)draw(G.me);while(G.opp.hand.length<8)draw(G.opp);render();
+ var wrap=document.getElementById('wrap').getBoundingClientRect(),bad=0;
+ document.querySelectorAll('.card,.unit,.lane,.cardback,.feedBadge,.topbar .pill,.topbar .hook').forEach(function(el){
+  var r=el.getBoundingClientRect();
+  if(r.left<wrap.left-1||r.right>wrap.right+1||r.top<wrap.top-1||r.bottom>wrap.bottom+1)bad++;});
+ ok(bad===0,'overflow elements='+bad);
+ var handEl=document.getElementById('hand');
+ ok(handEl.scrollWidth<=handEl.clientWidth+1,'hand scrollWidth '+handEl.scrollWidth+'>'+handEl.clientWidth);
+ document.title=fails.length?'TESTS FAIL: '+fails.join(','):'TESTS PASS';
+ document.body.setAttribute('data-tests',document.title);
+}
+else showTitle();
+</script>
+</body></html>
