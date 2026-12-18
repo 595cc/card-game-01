@@ -1,5 +1,9 @@
 # SECOND SERVING — 240 cards, 8 rivals, 24 relics: every card you play feeds your rival +1 mana
 
+[![make.fun · best-card-game-20261218-0000](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+[![rank](https://make.fun/badge/best-card-game-20261218-0000/595cc/card-game-01/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+[![reward](https://make.fun/badge/best-card-game-20261218-0000/595cc/card-game-01/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+
 A turn-based card battler with one twist that changes every decision:
 **each card you play gives your rival +1 mana next turn (max +4).**
 Flood the table with cheap cards and you serve your opponent a feast;
